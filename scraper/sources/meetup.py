@@ -13,6 +13,12 @@ from scraper.models import RawEvent
 
 logger = logging.getLogger(__name__)
 
+# Truncate long descriptions to control Claude token usage
+_MAX_DESCRIPTION_CHARS = 2000
+
+# Delay between requests to avoid rate limiting
+_RATE_LIMIT_DELAY = 2
+
 
 def scrape(groups: list[str] | None = None) -> list[RawEvent]:
     """Scrape upcoming events from Meetup group pages (no auth required)."""
@@ -35,7 +41,7 @@ def scrape(groups: list[str] | None = None) -> list[RawEvent]:
             logger.exception("Failed to scrape Meetup group: %s", urlname)
 
         # Be polite — space out requests
-        time.sleep(2)
+        time.sleep(_RATE_LIMIT_DELAY)
 
     return events
 
@@ -103,7 +109,7 @@ def _fetch_group_events(urlname: str) -> list[RawEvent]:
             location=location,
             address=address,
             url=event_url,
-            description=description[:2000],
+            description=description[:_MAX_DESCRIPTION_CHARS],
         ))
 
     return events
@@ -125,10 +131,6 @@ def _extract_apollo_state(soup: BeautifulSoup) -> dict | None:
                     return next_data.get("props", {}).get("pageProps", {}).get("__APOLLO_STATE__", {})
                 except json.JSONDecodeError:
                     pass
-
-            # Fallback: try to find any JSON object containing ROOT_QUERY
-            for candidate in re.finditer(r'\{[^{}]*"ROOT_QUERY"[^{}]*\}', text):
-                pass  # The above won't work for nested JSON
 
             # Broader fallback: find the largest JSON blob in the script
             try:

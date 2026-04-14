@@ -1,3 +1,6 @@
+![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
 # Event Discovery
 
 An AI-powered tool that finds local events you'd actually want to go to — and puts them on your calendar.
@@ -24,7 +27,7 @@ The scoring prompt is the core of the tool — a detailed profile of your intere
 
 ```bash
 pip install -r requirements.txt
-python -m scraper.setup    # interactive wizard — generates your config
+python -m scraper.wizard    # interactive wizard — generates your config
 python -m scraper.main     # run the scraper
 ```
 
@@ -51,7 +54,7 @@ scraper/
   filter.py            — sends events to Claude for scoring, parses responses
   sheets.py            — reads/writes Google Sheets (raw, filtered, archive, config tabs)
   exclusions.py        — hard blocklist applied before Claude scoring
-  setup.py             — interactive setup wizard
+  wizard.py            — interactive setup wizard
   sources/
     meetup.py          — scrapes Meetup group pages via embedded Apollo GraphQL state
     newsletter.py      — fetches emails via IMAP, sends body to Claude for extraction

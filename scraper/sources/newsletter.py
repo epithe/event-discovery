@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 import anthropic
 
 from scraper import config
-from scraper.config import CLAUDE_MODEL
+from scraper.config import CLAUDE_MODEL, MAX_TOKENS
 from scraper.models import RawEvent
 
 logger = logging.getLogger(__name__)
@@ -145,7 +145,7 @@ def _extract_events_with_claude(
 
     response = client.messages.create(
         model=CLAUDE_MODEL,
-        max_tokens=4096,
+        max_tokens=MAX_TOKENS,
         messages=[
             {
                 "role": "user",

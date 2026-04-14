@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scraper import config
 from scraper.dedup import collapse_recurring, filter_new_events
-from scraper.exclusions import filter_excluded
+from scraper.exclusions import filter_excluded, filter_online
 from scraper.filter import score_events
 from scraper.sheets import SheetClient
 from scraper.sources import (
@@ -110,8 +110,7 @@ def run() -> None:
         logger.info("Pre-filtered %d excluded events (see scraper/exclusions.py)", excluded_count)
 
     # --- Pre-filter online events (saves API calls — these always score 1) ---
-    events_to_score = [e for e in new_events if "online" not in e.location.lower()]
-    online_events = [e for e in new_events if "online" in e.location.lower()]
+    events_to_score, online_events = filter_online(new_events)
     if online_events:
         logger.info("Pre-filtered %d online events (skipping Claude scoring)", len(online_events))
 

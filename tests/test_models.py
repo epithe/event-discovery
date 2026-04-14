@@ -84,6 +84,18 @@ class TestToSheetRow:
         assert row[11] == "Must see"
 
 
+    def test_scored_event_booleans_lowercase(self):
+        """Apps Script checks .toLowerCase() === 'true', so we write lowercase."""
+        raw = _make_event()
+        scored = ScoredEvent(raw=raw, ai_score=8, needs_companion=True, needs_rsvp=False)
+        row = scored.to_sheet_row()
+        headers = ScoredEvent.sheet_headers()
+        companion_idx = headers.index("needs_companion")
+        rsvp_idx = headers.index("needs_rsvp")
+        assert row[companion_idx] == "true"
+        assert row[rsvp_idx] == "false"
+
+
 class TestToApiDict:
     def test_contains_all_fields(self):
         e = _make_event()

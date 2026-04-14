@@ -6,8 +6,9 @@ so they cost zero API tokens.
 
 from __future__ import annotations
 
-import re
 import logging
+import re
+
 from scraper.models import RawEvent
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,11 @@ def is_excluded(event: RawEvent) -> bool:
     return False
 
 
+def is_online(event: RawEvent) -> bool:
+    """Return True if the event appears to be online/virtual."""
+    return "online" in event.location.lower()
+
+
 def filter_excluded(events: list[RawEvent]) -> tuple[list[RawEvent], int]:
     """Remove excluded events. Returns (kept_events, excluded_count)."""
     kept = []
@@ -65,3 +71,18 @@ def filter_excluded(events: list[RawEvent]) -> tuple[list[RawEvent], int]:
         else:
             kept.append(e)
     return kept, excluded_count
+
+
+def filter_online(events: list[RawEvent]) -> tuple[list[RawEvent], list[RawEvent]]:
+    """Separate online events from in-person events.
+
+    Returns (in_person_events, online_events).
+    """
+    in_person = []
+    online = []
+    for e in events:
+        if is_online(e):
+            online.append(e)
+        else:
+            in_person.append(e)
+    return in_person, online

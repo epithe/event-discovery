@@ -30,6 +30,9 @@ CLAUDE_MODEL = "claude-sonnet-4-5-20250929"
 MIN_SCORE = 6
 HIGH_PRIORITY_SCORE = 8
 
+# Max tokens for Claude API calls
+MAX_TOKENS = 4096
+
 
 def anthropic_api_key() -> str:
     return get_env("ANTHROPIC_API_KEY")

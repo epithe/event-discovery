@@ -74,22 +74,12 @@ class ScoredEvent:
     added_date: str = field(default_factory=lambda: date.today().isoformat())
 
     def to_sheet_row(self) -> list[str]:
-        return [
-            self.raw.dedup_hash(),
-            self.raw.source,
-            self.raw.title,
-            self.raw.date,
-            self.raw.time,
-            self.raw.end_time,
-            self.raw.location,
-            self.raw.address,
-            self.raw.url,
-            self.raw.description,
+        return self.raw.to_sheet_row() + [
             str(self.ai_score),
             self.ai_pitch,
             ", ".join(self.tags),
-            str(self.needs_companion),
-            str(self.needs_rsvp),
+            str(self.needs_companion).lower(),
+            str(self.needs_rsvp).lower(),
             self.cost,
             ", ".join(self.warnings),
             self.calendar_status,

@@ -9,5 +9,8 @@ venv/
 config.yaml
 scoring_prompt.txt
 .pytest_cache/
+*.egg-info/
+dist/
+build/
 *.patch
 upstream-fixes.md

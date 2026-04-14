@@ -9,7 +9,7 @@ from pathlib import Path
 import anthropic
 import yaml
 
-from scraper.config import CLAUDE_MODEL
+from scraper.config import CLAUDE_MODEL, MAX_TOKENS
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -227,7 +227,7 @@ def generate_prompt_with_claude(profile: dict, api_key: str) -> str:
 
     response = client.messages.create(
         model=CLAUDE_MODEL,
-        max_tokens=4096,
+        max_tokens=MAX_TOKENS,
         messages=[{
             "role": "user",
             "content": f"""Generate an event scoring prompt for a personal event discovery tool.

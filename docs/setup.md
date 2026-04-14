@@ -31,7 +31,7 @@ Run the setup wizard:
 
 ```bash
 pip install -r requirements.txt
-python -m scraper.setup
+python -m scraper.wizard
 ```
 
 The wizard asks about your interests, schedule, and preferences, then generates your config files. If you provide your Anthropic API key during setup, it uses Claude to generate a high-quality scoring prompt tailored to your answers. Without a key, it falls back to a basic template — functional, but much less nuanced. **Getting your API key first is recommended.**

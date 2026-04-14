@@ -116,12 +116,20 @@ class SheetClient:
         if not to_archive:
             return 0
 
-        # Write archived rows
+        # Write archived rows first — if this fails, filtered tab is untouched
         archive_ws.append_rows(to_archive, value_input_option="USER_ENTERED")
 
-        # Rewrite filtered tab with remaining rows
-        filtered_ws.clear()
-        filtered_ws.update("A1", to_keep)
+        # Only clear+rewrite filtered tab after archive succeeds
+        try:
+            filtered_ws.clear()
+            filtered_ws.update("A1", to_keep)
+        except Exception:
+            logger.exception(
+                "Failed to rewrite Filtered Events after archiving %d rows. "
+                "Rows were archived but may still appear in Filtered Events.",
+                len(to_archive),
+            )
+            raise
 
         logger.info("Archived %d past events", len(to_archive))
         return len(to_archive)

@@ -5,7 +5,7 @@ import logging
 
 import anthropic
 
-from scraper.config import CLAUDE_MODEL, MIN_SCORE
+from scraper.config import CLAUDE_MODEL, MAX_TOKENS, MIN_SCORE
 from scraper.models import RawEvent, ScoredEvent
 
 logger = logging.getLogger(__name__)
@@ -69,7 +69,7 @@ def _score_batch(
     try:
         response = client.messages.create(
             model=CLAUDE_MODEL,
-            max_tokens=4096,
+            max_tokens=MAX_TOKENS,
             system=scoring_prompt,
             messages=[{"role": "user", "content": user_message}],
         )
@@ -78,7 +78,7 @@ def _score_batch(
         try:
             response = client.messages.create(
                 model=CLAUDE_MODEL,
-                max_tokens=4096,
+                max_tokens=MAX_TOKENS,
                 system=scoring_prompt,
                 messages=[{"role": "user", "content": user_message}],
             )
