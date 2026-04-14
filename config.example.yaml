@@ -1,0 +1,20 @@
+# Your city — used to filter newsletter events to your area
+# city: "Austin"
+
+# Meetup groups to scrape — use the URL slug (the part after meetup.com/)
+# Example: for https://meetup.com/local-book-club/events/, use "local-book-club"
+meetup_groups:
+  # - "local-book-club"
+  # - "city-philosophy-meetup"
+
+# Newsletter senders — map email addresses to friendly source names
+# Emails not listed here are still processed; the source name is derived from the address.
+newsletter_senders:
+  # "events@localweekly.com": "local_weekly"
+  # "hello@somevenue.com": "the_venue"
+
+# Newsletter sender rules — match by domain or subject line pattern
+newsletter_sender_rules:
+  # - domain: "somevenue.org"
+  #   subject_pattern: "Weekly Events"
+  #   source_name: "venue_weekly"

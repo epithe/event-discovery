@@ -1,0 +1,12 @@
+.env
+.DS_Store
+*.pyc
+__pycache__/
+credentials.json
+service_account.json
+.venv/
+venv/
+config.yaml
+scoring_prompt.txt
+*.patch
+upstream-fixes.md
