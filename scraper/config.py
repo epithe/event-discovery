@@ -23,17 +23,36 @@ def get_env(key: str, default: str | None = None) -> str:
     return val
 
 
-# Anthropic
-ANTHROPIC_API_KEY = lambda: get_env("ANTHROPIC_API_KEY")
+# Claude model used across the pipeline (scoring, newsletter extraction, setup wizard)
+CLAUDE_MODEL = "claude-sonnet-4-5-20250929"
 
-# Google Sheets
-GOOGLE_CREDENTIALS_JSON = lambda: os.environ.get("GOOGLE_CREDENTIALS_JSON")
-GOOGLE_CREDENTIALS_FILE = lambda: os.environ.get("GOOGLE_CREDENTIALS_FILE", "service_account.json")
-GOOGLE_SHEET_ID = lambda: get_env("GOOGLE_SHEET_ID")
+# Score thresholds for the filtering pipeline
+MIN_SCORE = 6
+HIGH_PRIORITY_SCORE = 8
 
-# Gmail (for newsletter parsing)
-GMAIL_ADDRESS = lambda: os.environ.get("GMAIL_ADDRESS", "")
-GMAIL_APP_PASSWORD = lambda: os.environ.get("GMAIL_APP_PASSWORD", "")
+
+def anthropic_api_key() -> str:
+    return get_env("ANTHROPIC_API_KEY")
+
+
+def google_credentials_json() -> str | None:
+    return os.environ.get("GOOGLE_CREDENTIALS_JSON")
+
+
+def google_credentials_file() -> str:
+    return os.environ.get("GOOGLE_CREDENTIALS_FILE", "service_account.json")
+
+
+def google_sheet_id() -> str:
+    return get_env("GOOGLE_SHEET_ID")
+
+
+def gmail_address() -> str:
+    return os.environ.get("GMAIL_ADDRESS", "")
+
+
+def gmail_app_password() -> str:
+    return os.environ.get("GMAIL_APP_PASSWORD", "")
 
 
 def load_sources_config(path: Path | None = None) -> dict:

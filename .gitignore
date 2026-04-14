@@ -8,5 +8,6 @@ service_account.json
 venv/
 config.yaml
 scoring_prompt.txt
+.pytest_cache/
 *.patch
 upstream-fixes.md

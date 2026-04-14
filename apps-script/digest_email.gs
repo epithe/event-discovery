@@ -9,6 +9,30 @@
 const DIGEST_EMAIL = ""; // your email address
 const FILTERED_TAB_NAME = "Filtered Events";
 
+// Column indices (0-based) matching ScoredEvent.sheet_headers() in scraper/models.py.
+// WARNING: update this if you add, remove, or reorder columns in models.py.
+const COL = {
+  HASH: 0,
+  SOURCE: 1,
+  TITLE: 2,
+  DATE: 3,
+  TIME: 4,
+  END_TIME: 5,
+  LOCATION: 6,
+  ADDRESS: 7,
+  URL: 8,
+  DESCRIPTION: 9,
+  AI_SCORE: 10,
+  AI_PITCH: 11,
+  TAGS: 12,
+  NEEDS_COMPANION: 13,
+  NEEDS_RSVP: 14,
+  COST: 15,
+  WARNINGS: 16,
+  CALENDAR_STATUS: 17,
+  ADDED_DATE: 18,
+};
+
 function sendDigest() {
   if (!DIGEST_EMAIL) {
     Logger.log("No DIGEST_EMAIL configured");

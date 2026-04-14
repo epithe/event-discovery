@@ -12,6 +12,7 @@ from html.parser import HTMLParser
 import anthropic
 
 from scraper import config
+from scraper.config import CLAUDE_MODEL
 from scraper.models import RawEvent
 
 logger = logging.getLogger(__name__)
@@ -136,15 +137,14 @@ def _extract_sender_email(from_header: str) -> str:
 
 
 def _extract_events_with_claude(
-    body: str, source_name: str, api_key: str, city: str = "your"
+    body: str, source_name: str, client: anthropic.Anthropic, city: str = "your"
 ) -> list[RawEvent]:
     """Send email body to Claude for structured event extraction."""
     today = datetime.now().strftime("%Y-%m-%d")
     prompt = EXTRACTION_PROMPT.format(today=today, city=city)
 
-    client = anthropic.Anthropic(api_key=api_key)
     response = client.messages.create(
-        model="claude-sonnet-4-5-20250929",
+        model=CLAUDE_MODEL,
         max_tokens=4096,
         messages=[
             {
@@ -198,14 +198,14 @@ def _extract_events_with_claude(
 
 def scrape() -> list[RawEvent]:
     """Fetch unread newsletter emails via IMAP and extract events using Claude."""
-    gmail_address = config.GMAIL_ADDRESS()
-    gmail_password = config.GMAIL_APP_PASSWORD()
+    gmail_address = config.gmail_address()
+    gmail_password = config.gmail_app_password()
 
     if not gmail_address or not gmail_password:
         logger.info("Newsletter scraper skipped: GMAIL_ADDRESS or GMAIL_APP_PASSWORD not set")
         return []
 
-    api_key = config.ANTHROPIC_API_KEY()
+    client = anthropic.Anthropic(api_key=config.anthropic_api_key())
 
     # Load sender config from config.yaml
     sources_config = config.load_sources_config()
@@ -272,7 +272,7 @@ def scrape() -> list[RawEvent]:
                 continue
 
             try:
-                events = _extract_events_with_claude(body, source_name, api_key, city=city)
+                events = _extract_events_with_claude(body, source_name, client, city=city)
                 all_events.extend(events)
                 logger.info("Extracted %d events from %s", len(events), source_name)
                 # Only mark as read after successful extraction so failed emails are retried

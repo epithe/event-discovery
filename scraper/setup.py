@@ -9,6 +9,8 @@ from pathlib import Path
 import anthropic
 import yaml
 
+from scraper.config import CLAUDE_MODEL
+
 _ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -224,7 +226,7 @@ def generate_prompt_with_claude(profile: dict, api_key: str) -> str:
     )
 
     response = client.messages.create(
-        model="claude-sonnet-4-5-20250929",
+        model=CLAUDE_MODEL,
         max_tokens=4096,
         messages=[{
             "role": "user",

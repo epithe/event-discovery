@@ -10,7 +10,8 @@
 const CALENDAR_ID = "your-calendar-id-here";  // See README for setup instructions
 const FILTERED_TAB = "Filtered Events";
 
-// Column indices (0-based) matching ScoredEvent.sheet_headers()
+// Column indices (0-based) matching ScoredEvent.sheet_headers() in scraper/models.py.
+// WARNING: update this if you add, remove, or reorder columns in models.py.
 const COL = {
   HASH: 0,
   SOURCE: 1,

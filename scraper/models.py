@@ -51,6 +51,9 @@ class RawEvent:
 
     @staticmethod
     def sheet_headers() -> list[str]:
+        # WARNING: column order is coupled to the COL object in
+        # apps-script/calendar_sync.gs and apps-script/digest_email.gs.
+        # Update both .gs files if you add, remove, or reorder columns.
         return [
             "hash", "source", "title", "date", "time",
             "end_time", "location", "address", "url", "description",
@@ -95,6 +98,9 @@ class ScoredEvent:
 
     @staticmethod
     def sheet_headers() -> list[str]:
+        # WARNING: column order is coupled to the COL object in
+        # apps-script/calendar_sync.gs and apps-script/digest_email.gs.
+        # Update both .gs files if you add, remove, or reorder columns.
         return [
             "hash", "source", "title", "date", "time", "end_time",
             "location", "address", "url", "description",

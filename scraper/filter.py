@@ -5,6 +5,7 @@ import logging
 
 import anthropic
 
+from scraper.config import CLAUDE_MODEL, MIN_SCORE
 from scraper.models import RawEvent, ScoredEvent
 
 logger = logging.getLogger(__name__)
@@ -34,11 +35,13 @@ def score_events(
         )
         events = events[:MAX_EVENTS_PER_SOURCE]
 
+    client = anthropic.Anthropic(api_key=api_key)
+
     scored: list[ScoredEvent] = []
     failed: list[RawEvent] = []
     for i in range(0, len(events), MAX_BATCH_SIZE):
         batch = events[i : i + MAX_BATCH_SIZE]
-        batch_scored, batch_failed = _score_batch(batch, scoring_prompt, api_key)
+        batch_scored, batch_failed = _score_batch(batch, scoring_prompt, client)
         scored.extend(batch_scored)
         failed.extend(batch_failed)
 
@@ -48,13 +51,12 @@ def score_events(
 def _score_batch(
     events: list[RawEvent],
     scoring_prompt: str,
-    api_key: str,
+    client: anthropic.Anthropic,
 ) -> tuple[list[ScoredEvent], list[RawEvent]]:
     """Score a single batch of events via Claude API.
 
     Returns (scored_events, failed_events).
     """
-    client = anthropic.Anthropic(api_key=api_key)
     # Include index in each event so Claude can return it for reliable matching
     indexed_events = []
     for idx, e in enumerate(events):
@@ -66,7 +68,7 @@ def _score_batch(
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=CLAUDE_MODEL,
             max_tokens=4096,
             system=scoring_prompt,
             messages=[{"role": "user", "content": user_message}],
@@ -75,7 +77,7 @@ def _score_batch(
         logger.warning("Claude API error, retrying once: %s", exc)
         try:
             response = client.messages.create(
-                model="claude-sonnet-4-5-20250929",
+                model=CLAUDE_MODEL,
                 max_tokens=4096,
                 system=scoring_prompt,
                 messages=[{"role": "user", "content": user_message}],
@@ -198,7 +200,7 @@ def _parse_response(
                 except ValueError:
                     score = 0
 
-            if score < 6:
+            if score < MIN_SCORE:
                 continue
 
             scored.append(ScoredEvent(

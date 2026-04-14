@@ -25,9 +25,9 @@ def run() -> None:
     logger.info("Starting event scraper run")
 
     # --- Init Sheets client ---
-    creds_json = config.GOOGLE_CREDENTIALS_JSON()
-    creds_file = config.GOOGLE_CREDENTIALS_FILE()
-    sheet_id = config.GOOGLE_SHEET_ID()
+    creds_json = config.google_credentials_json()
+    creds_file = config.google_credentials_file()
+    sheet_id = config.google_sheet_id()
 
     # Treat empty string same as None
     sheets = SheetClient(
@@ -116,21 +116,21 @@ def run() -> None:
         logger.info("Pre-filtered %d online events (skipping Claude scoring)", len(online_events))
 
     # --- Score with Claude ---
-    api_key = config.ANTHROPIC_API_KEY()
+    api_key = config.anthropic_api_key()
     scored_events, failed_events = score_events(events_to_score, scoring_prompt, api_key)
     logger.info("Scored events: %d passed filter (6+), %d failed (will retry next run)",
                 len(scored_events), len(failed_events))
 
     # --- Write raw events to Sheet (excluding failed — so they get retried next run) ---
-    failed_set = set(id(e) for e in failed_events)
-    raw_to_write = [e for e in new_events if id(e) not in failed_set]
+    failed_hashes = {e.dedup_hash() for e in failed_events}
+    raw_to_write = [e for e in new_events if e.dedup_hash() not in failed_hashes]
     sheets.write_raw_events(raw_to_write)
 
     # --- Write filtered events to Sheet ---
     sheets.write_filtered_events(scored_events)
 
     # --- Summary ---
-    high_priority = [e for e in scored_events if e.ai_score >= 8]
+    high_priority = [e for e in scored_events if e.ai_score >= config.HIGH_PRIORITY_SCORE]
     logger.info(
         "Run complete: %d scraped, %d new, %d filtered (6+), %d high-priority (8+), %d failed",
         len(all_raw_events), len(new_events), len(scored_events), len(high_priority), len(failed_events),
