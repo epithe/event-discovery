@@ -3,7 +3,7 @@
 
 # Event Discovery
 
-An AI-powered tool that finds local events you'd actually want to go to — and puts them on your calendar.
+An AI-powered tool that finds local events you'd actually want to go to and puts them on your calendar.
 
 You tell it what you're into (live music, book clubs, pickup basketball, whatever), point it at some Meetup groups and event newsletters, and it handles the rest. Twice a week, it scrapes new events, scores them against your interests using Claude, and adds the best matches to your Google Calendar. You also get a weekly digest email so you can plan your week.
 
@@ -22,6 +22,18 @@ Newsletters ────┘                                           ─→ Wee
 5. **Surface** — matching events land on your calendar as tentative events, color-coded by score. A weekly email digest summarizes what's coming up.
 
 The scoring prompt is the core of the tool — a detailed profile of your interests, schedule, social preferences, and dealbreakers. The setup wizard generates one for you using Claude (recommended), or you can write one by hand using the example as a template.
+
+### Where it runs
+
+The system spans three independent runtimes:
+
+| Component | Runs on | Trigger | What it does |
+|-----------|---------|---------|--------------|
+| **Python scraper** (`scraper/`) | GitHub Actions (or locally) | Cron (Thu + Sun) or manual | Scrapes → dedupes → scores → writes to Google Sheet |
+| **Calendar sync** (`apps-script/calendar_sync.gs`) | Google Apps Script | Daily time-driven trigger | Reads Filtered Events tab → creates Google Calendar events |
+| **Digest email** (`apps-script/digest_email.gs`) | Google Apps Script | Weekly time-driven trigger | Reads Filtered Events tab → sends HTML email digest |
+
+The Google Sheet is the only shared state between them. The Python scraper writes to it; the Apps Script components read from it. The Apps Script files are deployed separately inside your Google Sheet's script editor (see [setup guide](docs/setup.md), Layers 2-3).
 
 ## Quick Start
 
