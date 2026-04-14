@@ -21,7 +21,7 @@ class RawEvent:
         key = f"{self.title.lower().strip()}|{self.date}|{self.location.lower().strip()}"
         return hashlib.sha256(key.encode()).hexdigest()
 
-    def to_api_dict(self) -> dict:
+    def to_api_dict(self) -> dict[str, str]:
         """Format for sending to Claude API."""
         return {
             "source": self.source,

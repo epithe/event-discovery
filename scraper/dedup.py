@@ -40,6 +40,7 @@ def collapse_recurring(events: list[RawEvent]) -> list[RawEvent]:
         group.sort(key=lambda e: e.date or "9999-99-99")
 
         # Pick the next future occurrence, or the latest if all are past
+        # (ISO date strings sort lexicographically, so >= works here)
         future = [e for e in group if e.date >= today]
         if future:
             result.append(future[0])

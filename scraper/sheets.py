@@ -23,6 +23,8 @@ TAB_ARCHIVE = "Archive"
 
 
 class SheetClient:
+    """Google Sheets client wrapping four tabs: Raw Events, Filtered Events, Config, and Archive."""
+
     def __init__(self, credentials_json: str | None = None, credentials_file: str | None = None, sheet_id: str = ""):
         if credentials_json and credentials_json.strip().startswith("{"):
             info = json.loads(credentials_json)
