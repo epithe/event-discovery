@@ -1,9 +1,7 @@
-"""Interactive setup wizard — run with: python -m scraper.setup"""
+"""Interactive setup wizard — run with: python -m scraper.wizard"""
 
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
 
 import anthropic

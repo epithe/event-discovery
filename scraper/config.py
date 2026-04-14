@@ -66,6 +66,7 @@ def load_sources_config(path: Path | None = None) -> dict:
     """
     path = path or _CONFIG_PATH
     defaults = {
+        "city": "",
         "meetup_groups": [],
         "newsletter_senders": {},
         "newsletter_sender_rules": [],

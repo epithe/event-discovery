@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections import Counter
 from pathlib import Path
 
 from scraper import config
@@ -105,6 +106,10 @@ def run() -> None:
         return
 
     # --- Pre-filter excluded events (saves API calls) ---
+    # Save all new events before filtering — excluded/online events still get written
+    # to Raw Events so their hashes persist and they aren't re-processed every run.
+    all_new_events = list(new_events)
+
     new_events, excluded_count = filter_excluded(new_events)
     if excluded_count:
         logger.info("Pre-filtered %d excluded events (see scraper/exclusions.py)", excluded_count)
@@ -121,8 +126,9 @@ def run() -> None:
                 len(scored_events), len(failed_events))
 
     # --- Write raw events to Sheet (excluding failed — so they get retried next run) ---
+    # Use all_new_events (includes excluded + online) so their hashes persist for dedup.
     failed_hashes = {e.dedup_hash() for e in failed_events}
-    raw_to_write = [e for e in new_events if e.dedup_hash() not in failed_hashes]
+    raw_to_write = [e for e in all_new_events if e.dedup_hash() not in failed_hashes]
     sheets.write_raw_events(raw_to_write)
 
     # --- Write filtered events to Sheet ---
@@ -140,7 +146,6 @@ def run() -> None:
 
 def _log_source_stats(raw_events: list, scored_events: list) -> None:
     """Log per-source pass rates for filter diagnostics."""
-    from collections import Counter
     raw_counts = Counter(e.source for e in raw_events)
     scored_counts = Counter(e.raw.source for e in scored_events)
 

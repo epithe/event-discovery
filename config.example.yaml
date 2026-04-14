@@ -1,4 +1,4 @@
-# Your city — used to filter newsletter events to your area
+# Your city — required for newsletter scraping (filters events to your area)
 # city: "Austin"
 
 # Meetup groups to scrape — use the URL slug (the part after meetup.com/)

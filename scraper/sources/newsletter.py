@@ -7,7 +7,6 @@ import logging
 import re
 from datetime import datetime, timedelta
 from email.header import decode_header
-from html.parser import HTMLParser
 
 import anthropic
 
@@ -41,20 +40,6 @@ extract all upcoming events mentioned. For each event, return a JSON object with
 Only extract events that are in-person and in the {city} area. Skip past events (today is {today}).
 If no events are found, return an empty array [].
 Return ONLY a valid JSON array, no other text."""
-
-
-class _HTMLTextExtractor(HTMLParser):
-    """Fallback: strip HTML tags to get plain text."""
-
-    def __init__(self):
-        super().__init__()
-        self._parts: list[str] = []
-
-    def handle_data(self, data: str) -> None:
-        self._parts.append(data)
-
-    def get_text(self) -> str:
-        return " ".join(self._parts)
 
 
 def _strip_html(html: str) -> str:
@@ -156,16 +141,20 @@ def _extract_events_with_claude(
         )
     except anthropic.APIError as exc:
         logger.warning("Claude API error for %s, retrying once: %s", source_name, exc)
-        response = client.messages.create(
-            model=CLAUDE_MODEL,
-            max_tokens=MAX_TOKENS,
-            messages=[
-                {
-                    "role": "user",
-                    "content": f"{prompt}\n\n--- EMAIL CONTENT ---\n{body}",
-                }
-            ],
-        )
+        try:
+            response = client.messages.create(
+                model=CLAUDE_MODEL,
+                max_tokens=MAX_TOKENS,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": f"{prompt}\n\n--- EMAIL CONTENT ---\n{body}",
+                    }
+                ],
+            )
+        except anthropic.APIError:
+            logger.error("Claude API retry failed for %s", source_name)
+            return []
 
     text = response.content[0].text.strip()
 

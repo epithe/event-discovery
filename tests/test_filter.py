@@ -1,21 +1,8 @@
 from __future__ import annotations
 
 from scraper.filter import _parse_json_permissive, _match_event
-from scraper.models import RawEvent
 
-
-def _make_event(**overrides) -> RawEvent:
-    defaults = {
-        "source": "test",
-        "title": "Open Mic Night",
-        "date": "2026-05-01",
-        "time": "19:00",
-        "location": "The Blue Note",
-        "url": "https://example.com/event",
-        "description": "A fun open mic night",
-    }
-    defaults.update(overrides)
-    return RawEvent(**defaults)
+from tests.conftest import make_event
 
 
 # ── _parse_json_permissive ──────────────────────────────────────────────
@@ -98,9 +85,9 @@ class TestParseJsonPermissive:
 class TestMatchEvent:
     def setup_method(self):
         self.events = {
-            "Jazz Night at Blue Note": _make_event(title="Jazz Night at Blue Note"),
-            "Weekly Book Club": _make_event(title="Weekly Book Club"),
-            "Outdoor Yoga in the Park": _make_event(title="Outdoor Yoga in the Park"),
+            "Jazz Night at Blue Note": make_event(title="Jazz Night at Blue Note"),
+            "Weekly Book Club": make_event(title="Weekly Book Club"),
+            "Outdoor Yoga in the Park": make_event(title="Outdoor Yoga in the Park"),
         }
 
     def test_exact_match(self):

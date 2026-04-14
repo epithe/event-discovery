@@ -158,7 +158,7 @@ def _parse_response(
 
     # Build title lookup as fallback for index-based matching
     title_lookup = {e.title: e for e in all_events}
-    id_to_idx = {id(e): i for i, e in enumerate(all_events)}
+    title_to_idx = {e.title: i for i, e in enumerate(all_events)}
 
     scored: list[ScoredEvent] = []
     matched_events: set[int] = set()  # track indices of successfully processed events
@@ -186,7 +186,7 @@ def _parse_response(
                 title = item.get("title", "")
                 raw = _match_event(title, title_lookup)
                 if raw is not None:
-                    matched_idx = id_to_idx[id(raw)]
+                    matched_idx = title_to_idx.get(raw.title)
                 else:
                     logger.warning("Could not match scored event (no index, title failed): %s", title)
                     continue
