@@ -1,13 +1,15 @@
-"""Event exclusion rules — edit these lists to block unwanted events.
+"""Event exclusion rules — edit this file to block unwanted events.
 
 Events matching any rule here are dropped *before* Claude scoring,
-so they cost zero API tokens.
+so they cost zero API tokens. To add a new rule, add a check to
+exclusion_reason() and it will automatically be applied.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
 
 from scraper.models import RawEvent
 
@@ -35,54 +37,68 @@ EXCLUDED_URL_KEYWORDS: list[str] = [
 _compiled_title_patterns = [re.compile(p, re.IGNORECASE) for p in EXCLUDED_TITLE_PATTERNS]
 
 
-def is_excluded(event: RawEvent) -> bool:
-    """Return True if the event matches any exclusion rule."""
-    title_lower = event.title.lower()
+def exclusion_reason(event: RawEvent) -> str | None:
+    """Return a reason string if the event should be excluded, or None to keep it.
 
+    Add new rules here — they'll be picked up automatically by filter_excluded().
+
+    Example custom rules you could add:
+
+        # Weekday daytime events (can't attend during work hours)
+        if event.date and event.time:
+            from datetime import datetime
+            try:
+                dt = datetime.strptime(f"{event.date} {event.time}", "%Y-%m-%d %H:%M")
+                if dt.weekday() < 5 and dt.hour < 18:
+                    return "weekday_daytime"
+            except ValueError:
+                pass
+
+        # Events from a specific source
+        if event.source == "meetup" and "some-group" in event.url:
+            return "blocked_group"
+    """
+    # Title keyword match
+    title_lower = event.title.lower()
     for kw in EXCLUDED_TITLE_KEYWORDS:
         if kw.lower() in title_lower:
-            return True
+            return "title_keyword"
 
+    # Title regex match
     for pat in _compiled_title_patterns:
         if pat.search(event.title):
-            return True
+            return "title_pattern"
 
+    # URL keyword match
     url_lower = event.url.lower()
     for kw in EXCLUDED_URL_KEYWORDS:
         if kw.lower() in url_lower:
-            return True
+            return "url_keyword"
 
-    return False
+    # Online events
+    if "online" in event.location.lower():
+        return "online"
 
-
-def is_online(event: RawEvent) -> bool:
-    """Return True if the event appears to be online/virtual."""
-    return "online" in event.location.lower()
+    return None
 
 
 def filter_excluded(events: list[RawEvent]) -> tuple[list[RawEvent], int]:
-    """Remove excluded events. Returns (kept_events, excluded_count)."""
+    """Remove excluded events. Returns (kept_events, excluded_count).
+
+    Logs a breakdown by reason so you can see exactly what's being filtered.
+    """
     kept = []
-    excluded_count = 0
+    reasons: Counter[str] = Counter()
     for e in events:
-        if is_excluded(e):
-            logger.info("Excluded event: %s [%s]", e.title, e.source)
-            excluded_count += 1
+        reason = exclusion_reason(e)
+        if reason:
+            reasons[reason] += 1
+            logger.debug("Excluded [%s]: %s (%s)", reason, e.title, e.source)
         else:
             kept.append(e)
-    return kept, excluded_count
 
+    if reasons:
+        breakdown = ", ".join(f"{count} {reason}" for reason, count in reasons.most_common())
+        logger.info("Pre-filtered %d events: %s", sum(reasons.values()), breakdown)
 
-def filter_online(events: list[RawEvent]) -> tuple[list[RawEvent], list[RawEvent]]:
-    """Separate online events from in-person events.
-
-    Returns (in_person_events, online_events).
-    """
-    in_person = []
-    online = []
-    for e in events:
-        if is_online(e):
-            online.append(e)
-        else:
-            in_person.append(e)
-    return in_person, online
+    return kept, sum(reasons.values())

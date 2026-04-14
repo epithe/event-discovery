@@ -7,7 +7,7 @@ from pathlib import Path
 
 from scraper import config
 from scraper.dedup import collapse_recurring, filter_new_events
-from scraper.exclusions import filter_excluded, filter_online
+from scraper.exclusions import filter_excluded
 from scraper.filter import score_events
 from scraper.sheets import SheetClient
 from scraper.sources import (
@@ -106,22 +106,15 @@ def run() -> None:
         return
 
     # --- Pre-filter excluded events (saves API calls) ---
-    # Save all new events before filtering — excluded/online events still get written
+    # Save all new events before filtering — excluded events still get written
     # to Raw Events so their hashes persist and they aren't re-processed every run.
     all_new_events = list(new_events)
 
     new_events, excluded_count = filter_excluded(new_events)
-    if excluded_count:
-        logger.info("Pre-filtered %d excluded events (see scraper/exclusions.py)", excluded_count)
-
-    # --- Pre-filter online events (saves API calls — these always score 1) ---
-    events_to_score, online_events = filter_online(new_events)
-    if online_events:
-        logger.info("Pre-filtered %d online events (skipping Claude scoring)", len(online_events))
 
     # --- Score with Claude ---
     api_key = config.anthropic_api_key()
-    scored_events, failed_events = score_events(events_to_score, scoring_prompt, api_key)
+    scored_events, failed_events = score_events(new_events, scoring_prompt, api_key)
     logger.info("Scored events: %d passed filter (6+), %d failed (will retry next run)",
                 len(scored_events), len(failed_events))
 
