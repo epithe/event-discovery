@@ -137,7 +137,7 @@ def _extract_sender_email(from_header: str) -> str:
 
 
 def _extract_events_with_claude(
-    body: str, source_name: str, client: anthropic.Anthropic, city: str = "your"
+    body: str, source_name: str, client: anthropic.Anthropic, city: str,
 ) -> list[RawEvent]:
     """Send email body to Claude for structured event extraction."""
     today = datetime.now().strftime("%Y-%m-%d")
@@ -211,7 +211,10 @@ def scrape() -> list[RawEvent]:
     sources_config = config.load_sources_config()
     sender_names = sources_config["newsletter_senders"]
     sender_domain_rules = sources_config["newsletter_sender_rules"]
-    city = sources_config.get("city", "your")
+    city = sources_config.get("city", "")
+    if not city:
+        logger.warning("Newsletter scraper skipped: no 'city' set in config.yaml")
+        return []
 
     # Connect to Gmail IMAP
     try:
