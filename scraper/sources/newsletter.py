@@ -143,16 +143,29 @@ def _extract_events_with_claude(
     today = datetime.now().strftime("%Y-%m-%d")
     prompt = EXTRACTION_PROMPT.format(today=today, city=city)
 
-    response = client.messages.create(
-        model=CLAUDE_MODEL,
-        max_tokens=MAX_TOKENS,
-        messages=[
-            {
-                "role": "user",
-                "content": f"{prompt}\n\n--- EMAIL CONTENT ---\n{body}",
-            }
-        ],
-    )
+    try:
+        response = client.messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=MAX_TOKENS,
+            messages=[
+                {
+                    "role": "user",
+                    "content": f"{prompt}\n\n--- EMAIL CONTENT ---\n{body}",
+                }
+            ],
+        )
+    except anthropic.APIError as exc:
+        logger.warning("Claude API error for %s, retrying once: %s", source_name, exc)
+        response = client.messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=MAX_TOKENS,
+            messages=[
+                {
+                    "role": "user",
+                    "content": f"{prompt}\n\n--- EMAIL CONTENT ---\n{body}",
+                }
+            ],
+        )
 
     text = response.content[0].text.strip()
 
